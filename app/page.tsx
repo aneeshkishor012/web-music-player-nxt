@@ -1,65 +1,49 @@
-import Image from "next/image";
+"use client";
+import React, { useState } from "react";
+import Player from "./components/MusicPlayer";
+import HeaderNav from "./components/HeaderNav";
 
-export default function Home() {
+export default function HomePage() {
+  const [currentTrack, setCurrentTrack] = useState<any>(null);
+
+  const demoTracks = [
+    {
+      id: 1,
+      title: "Shape of You",
+      artist: "Ed Sheeran",
+      url: "https:\/\/web.saavncdn.com\/166\/72897efa3a079db5f123da6578a04997_96.mp4?Expires=1762434711&Signature=Blk3NBY6SxagjVngyrkLOSVIgup95mCnk~wj8JEVyWJAOOIfrg8P8NqbL-chf9-vPXa3mn-fcGOZ-QZGRk88MVYjQHaNoxrAPZtIx1QzWKPE6OV25LzhDs6tZWra5YdgWQe04BxX12ARzPxsZlLSzkBv90wZx8wVe1kQ5W8t4DR6xmgT1KLYT0gxZhoQZCc9FRTOMvfAuEpz3P3fb4wuMfuBfqsUAe06qhirYZytpj90STncUUxpowhq9ovI2HSAHehWYk-uvTAz22SVr3wYnZvYLd2d8aB68s2x7UOGpnAdDhXv8iIvSEwC3ws-nY707QTdLLEFlWy~9PbII0k61w__&Key-Pair-Id=APKAJB334VX63D3WJ5ZQ",
+      thumbnail: "https://i.scdn.co/image/ab67616d0000b273f2a7a00e2bfe6a0ec9a13e83",
+    },
+    {
+      id: 2,
+      title: "Blinding Lights",
+      artist: "The Weeknd",
+      url: "https://samplelib.com/lib/preview/mp3/sample-6s.mp3",
+      thumbnail: "https://i.scdn.co/image/ab67616d0000b273a4d8ad2c63e43f9efef4c31a",
+    },
+  ];
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <div className="min-h-screen bg-gradient-to-br from-purple-700 to-indigo-900 text-white">
+      <HeaderNav />
+      <div className="p-6 grid grid-cols-2 md:grid-cols-4 gap-6">
+        {demoTracks.map((t) => (
+          <div
+            key={t.id}
+            className="bg-white/10 rounded-xl p-3 cursor-pointer hover:bg-white/20 transition"
+            onClick={() => setCurrentTrack(t)}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+            <img
+              src={t.thumbnail}
+              alt={t.title}
+              className="rounded-lg mb-2 w-full h-32 object-cover"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+            <div className="font-semibold">{t.title}</div>
+            <div className="text-sm text-gray-300">{t.artist}</div>
+          </div>
+        ))}
+      </div>
+      {currentTrack && <Player track={currentTrack} />}
     </div>
   );
 }
