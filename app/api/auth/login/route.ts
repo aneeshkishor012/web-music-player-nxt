@@ -9,6 +9,7 @@ export async function POST(req: Request) {
         await connectDB();
 
         const { email, password } = await req.json();
+        console.log("email, password ::", email, password);
         
         const user = await UserLists.findOne({ email });
         

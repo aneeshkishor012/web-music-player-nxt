@@ -1,123 +1,156 @@
 "use client";
 import React, { useState } from "react";
 import axios from "axios";
-import { useRouter } from "next/navigation";  // ✅ add this import
+import { useRouter } from "next/navigation";
+import { Lock, Mail, LogIn } from "lucide-react";
 
-type AuthMode = "login" | "register" | "forgot";
+type AuthMode = "login" | "forgot";
 
 export default function AuthForm() {
-    const router = useRouter(); // ✅ initialize router
+    const router = useRouter();
     const [mode, setMode] = useState<AuthMode>("login");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
-    const [name, setName] = useState("");
-    const [otp, setOtp] = useState("");
     const [message, setMessage] = useState("");
+    const [loading, setLoading] = useState(false);
 
-    const handleSubmit = async (e: any) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setMessage("");
+        setLoading(true);
 
         try {
             if (mode === "login") {
                 const res = await axios.post("/api/auth/login", { email, password });
 
                 if (res.data.success) {
-                    // ✅ Save token
                     localStorage.setItem("authToken", res.data.token);
-
-                    // ✅ Feedback message
-                    setMessage("Login successful! Redirecting...");
-
-                    // ✅ Navigate to home page
-                    setTimeout(() => router.push("/"), 1000);
+                    localStorage.setItem("userEmail", email);
+                    setMessage("✅ Login successful! Redirecting...");
+                    setTimeout(() => router.push("/"), 1500);
                 } else {
-                    setMessage("Login failed. Please try again.");
+                    setMessage(res.data.error || "Login failed. Please try again.");
                 }
-            } else if (mode === "register") {
-                await axios.post("/api/auth/register", { name, email, password });
-                setMessage("OTP sent to email / shown in notifications");
-            } else if (mode === "forgot") {
-                await axios.post("/api/auth/forgot", { email });
-                setMessage("OTP sent for password reset");
+            }
+
+            if (mode === "forgot") {
+                const res = await axios.post("/api/auth/forgot", { email });
+                setMessage(res.data.message || "OTP sent to your email.");
             }
         } catch (error: any) {
-            setMessage(error.response?.data?.error || "Something went wrong");
+            setMessage(error.response?.data?.error || "⚠️ Something went wrong.");
+        } finally {
+            setLoading(false);
         }
     };
 
     return (
-        <div className="max-w-md mx-auto bg-white/10 backdrop-blur-lg text-white rounded-2xl p-8 shadow-lg border border-white/20">
-            <h2 className="text-2xl font-bold mb-6 text-center">
-                {mode === "login"
-                    ? "Login"
-                    : mode === "register"
-                        ? "Register"
-                        : "Forgot Password"}
-            </h2>
+        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-700 to-indigo-900 text-white">
+            <div className="bg-white/10 backdrop-blur-lg p-8 rounded-2xl shadow-xl w-full max-w-md border border-white/20">
+                {/* Header */}
+                <h1 className="text-3xl font-bold text-center mb-6 flex items-center justify-center gap-2">
+                    <LogIn className="w-7 h-7 text-purple-300" />
+                    {mode === "login" ? "Welcome Back" : "Forgot Password"}
+                </h1>
 
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-                {mode === "register" && (
-                    <input
-                        type="text"
-                        placeholder="Full Name"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        required
-                        className="p-3 rounded bg-white/20 focus:outline-none"
-                    />
-                )}
+                <form onSubmit={handleSubmit} className="space-y-5">
+                    {/* Email Field */}
+                    <div>
+                        <label className="block text-sm text-gray-300 mb-1">Email</label>
+                        <div className="flex items-center bg-white/10 rounded-lg px-3 py-2">
+                            <Mail className="w-5 h-5 text-gray-300 mr-2" />
+                            <input
+                                type="email"
+                                placeholder="Enter your email"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                required
+                                className="bg-transparent w-full outline-none text-white placeholder-gray-300"
+                            />
+                        </div>
+                    </div>
 
-                <input
-                    type="email"
-                    placeholder="Email Address"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                    className="p-3 rounded bg-white/20 focus:outline-none"
-                />
+                    {/* Password Field (only for Login) */}
+                    {mode === "login" && (
+                        <div>
+                            <label className="block text-sm text-gray-300 mb-1">Password</label>
+                            <div className="flex items-center bg-white/10 rounded-lg px-3 py-2">
+                                <Lock className="w-5 h-5 text-gray-300 mr-2" />
+                                <input
+                                    type="password"
+                                    placeholder="Enter your password"
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    required
+                                    className="bg-transparent w-full outline-none text-white placeholder-gray-300"
+                                />
+                            </div>
+                        </div>
+                    )}
 
-                {mode !== "forgot" && (
-                    <input
-                        type="password"
-                        placeholder="Password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        required
-                        className="p-3 rounded bg-white/20 focus:outline-none"
-                    />
-                )}
-
-                <button
-                    type="submit"
-                    className="mt-2 bg-gradient-to-r from-pink-500 to-purple-500 py-3 rounded text-white font-semibold hover:opacity-90"
-                >
-                    {mode === "login"
-                        ? "Login"
-                        : mode === "register"
-                            ? "Register"
-                            : "Send OTP"}
-                </button>
-            </form>
-
-            <p className="text-sm mt-4 text-center text-gray-200">{message}</p>
-
-            <div className="mt-4 flex justify-center gap-4 text-sm">
-                {mode !== "login" && (
-                    <button onClick={() => setMode("login")} className="underline">
-                        Login
+                    {/* Submit Button */}
+                    <button
+                        type="submit"
+                        disabled={loading}
+                        className="w-full bg-purple-600 hover:bg-purple-500 transition py-2 rounded-lg font-semibold"
+                    >
+                        {loading
+                            ? "Processing..."
+                            : mode === "login"
+                                ? "Login"
+                                : "Send OTP"}
                     </button>
+                </form>
+
+                {/* Feedback Message */}
+                {message && (
+                    <p
+                        className={`text-center mt-4 text-sm ${message.includes("✅")
+                            ? "text-green-400"
+                            : message.includes("⚠️")
+                                ? "text-yellow-400"
+                                : "text-red-400"
+                            }`}
+                    >
+                        {message}
+                    </p>
                 )}
-                {mode !== "register" && (
-                    <button onClick={() => setMode("register")} className="underline">
+
+                {/* Links Section */}
+                <p className="text-center mt-6 text-sm text-gray-300">
+                    {mode === "login" ? (
+                        <>
+                            Forgot your password?{" "}
+                            <span
+                                onClick={() => setMode("forgot")}
+                                className="text-purple-400 hover:underline cursor-pointer"
+                            >
+                                Reset
+                            </span>
+                        </>
+                    ) : (
+                        <>
+                            Remembered your password?{" "}
+                            <span
+                                onClick={() => setMode("login")}
+                                className="text-purple-400 hover:underline cursor-pointer"
+                            >
+                                Login
+                            </span>
+                        </>
+                    )}
+                </p>
+
+                {/* Register Redirect */}
+                <p className="text-center mt-2 text-sm text-gray-300">
+                    Don’t have an account?{" "}
+                    <span
+                        onClick={() => router.push("/register")}
+                        className="text-purple-400 hover:underline cursor-pointer"
+                    >
                         Register
-                    </button>
-                )}
-                {mode !== "forgot" && (
-                    <button onClick={() => setMode("forgot")} className="underline">
-                        Forgot Password
-                    </button>
-                )}
+                    </span>
+                </p>
             </div>
         </div>
     );

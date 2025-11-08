@@ -1,5 +1,6 @@
 import "./globals.css";
 import AnimatedBackground from "./components/AnimatedBackground";
+import { PlayerProvider } from "./context/PlayerContext";
 
 export const metadata = {
   title: "Web Music Player",
@@ -10,8 +11,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
-        <AnimatedBackground />
-        {children}
+        <PlayerProvider>
+          <AnimatedBackground />
+          {children}
+        </PlayerProvider>
       </body>
     </html>
   );
